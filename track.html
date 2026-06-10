@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Order - McDonald's</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .track-layout {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .track-card {
+      background-color: var(--light-card);
+      border-radius: 24px;
+      border: 1px solid var(--border-light);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+    }
+
+    body.dark-mode .track-card {
+      background-color: var(--dark-accent);
+      border-color: var(--border-dark);
+    }
+
+    .track-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    body.dark-mode .track-header {
+      border-bottom-color: var(--border-dark);
+    }
+
+    /* Live Progress Bar */
+    .status-timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: 40px;
+    }
+
+    .status-timeline::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 10%;
+      right: 10%;
+      height: 4px;
+      background-color: var(--border-light);
+      z-index: 1;
+    }
+
+    body.dark-mode .status-timeline::before {
+      background-color: var(--border-dark);
+    }
+
+    .status-timeline-progress {
+      position: absolute;
+      top: 20px;
+      left: 10%;
+      width: 0%; /* Dynamic from 0% to 80% */
+      height: 4px;
+      background-color: var(--mcd-yellow);
+      z-index: 1;
+      transition: width var(--transition-slow);
+    }
+
+    .status-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      width: 20%;
+    }
+
+    .status-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--light-card);
+      border: 3px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    body.dark-mode .status-dot {
+      background-color: var(--dark-accent);
+      border-color: var(--border-dark);
+    }
+
+    .status-step.active .status-dot {
+      border-color: var(--mcd-yellow);
+      background-color: var(--mcd-yellow);
+      color: var(--dark-charcoal);
+      transform: scale(1.1);
+      box-shadow: 0 0 16px rgba(255, 188, 13, 0.4);
+    }
+
+    .status-step.completed .status-dot {
+      border-color: var(--success);
+      background-color: var(--success);
+      color: var(--text-light);
+    }
+
+    .status-label {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: color var(--transition-fast);
+    }
+
+    .status-step.active .status-label {
+      color: var(--text-dark);
+    }
+    body.dark-mode .status-step.active .status-label {
+      color: var(--text-light);
+    }
+
+    .status-step.completed .status-label {
+      color: var(--success);
+    }
+
+    /* Live Animated Map Container */
+    .map-container {
+      background-color: #ededed;
+      height: 240px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 36px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+      border: 1px solid var(--border-light);
+    }
+
+    body.dark-mode .map-container {
+      background-color: #262629;
+      border-color: var(--border-dark);
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* SVG Map elements classes */
+    .map-road {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+
+    body.dark-mode .map-road {
+      stroke: #38383c;
+    }
+
+    .map-road-bg {
+      fill: none;
+      stroke: rgba(255, 188, 13, 0.1);
+      stroke-width: 10;
+      stroke-linecap: round;
+    }
+
+    .map-path-delivery {
+      fill: none;
+      stroke: var(--mcd-yellow);
+      stroke-width: 3;
+      stroke-dasharray: 6 4;
+      stroke-linecap: round;
+    }
+
+    /* Delivery Car Marker */
+    .delivery-car {
+      offset-path: path("M 80,120 L 250,120 L 250,70 L 500,70 L 500,160 L 720,160"); /* Matches road */
+      offset-rotate: auto;
+      width: 32px;
+      height: 32px;
+      position: absolute;
+      transform: translate(-16px, -16px);
+      z-index: 5;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: none; /* controlled dynamically */
+    }
+
+    @keyframes carDrive {
+      from { offset-distance: 0%; }
+      to { offset-distance: 100%; }
+    }
+
+    .car-wiggle {
+      animation: wiggle 0.5s ease infiniteAlternate;
+    }
+
+    @keyframes wiggle {
+      from { transform: translate(-16px, -16px) rotate(-3deg); }
+      to { transform: translate(-16px, -16px) rotate(3deg); }
+    }
+
+    /* Summary items list */
+    .order-details-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media(min-width: 576px) {
+      .order-details-grid {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    /* Simulation Control Banner */
+    .sim-banner {
+      background-color: rgba(255, 188, 13, 0.1);
+      border: 1px solid var(--mcd-yellow);
+      padding: 16px 24px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    body.dark-mode .sim-banner {
+      background-color: rgba(255, 188, 13, 0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-container">
+      <a href="index.html" class="logo-link">
+        <svg viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 75 C20 45, 30 25, 45 25 C50 25, 52 35, 52 45 L52 75 L45 75 L45 45 C45 35, 40 32, 35 32 C30 32, 27 35, 27 45 L27 75 L20 75 Z" fill="#ffbc0d"/>
+          <path d="M48 75 C48 45, 58 25, 73 25 C78 25, 80 35, 80 45 L80 75 L73 75 L73 45 C73 35, 68 32, 63 32 C58 32, 55 35, 55 45 L55 75 L48 75 Z" fill="#ffbc0d"/>
+        </svg>
+        <div class="logo-text">McDonald's</div>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="rewards.html">Rewards</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">🌙</button>
+        <div id="nav-actions" class="nav-actions">
+          <a href="login.html" class="btn-signin">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Track layout -->
+  <main class="track-layout">
+    
+    <!-- Optional simulation mode banner -->
+    <div class="sim-banner" id="sim-banner">
+      <div>
+        <h4 style="font-weight: 700;">🖥️ Sandbox Simulator Mode</h4>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Simulate order lifecycle automatically or update in the Admin Panel.</p>
+      </div>
+      <button class="btn-signin" style="padding: 8px 16px; font-size: 0.8rem;" id="btn-toggle-sim">Enable Autopilot</button>
+    </div>
+
+    <!-- Tracking Card -->
+    <div class="track-card">
+      <div class="track-header">
+        <div>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" id="track-order-date">Date</span>
+          <h2 style="font-size: 1.6rem; font-weight: 800; margin-top: 4px;" id="track-order-id">Order ID</h2>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Estimated Delivery</span>
+          <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--mcd-red); margin-top: 4px;" id="est-delivery-time">25-35 min</h3>
+        </div>
+      </div>
+
+      <!-- Timeline tracker -->
+      <div class="status-timeline">
+        <div class="status-timeline-progress" id="timeline-progress"></div>
+        
+        <div class="status-step completed" id="step-pending">
+          <div class="status-dot">📝</div>
+          <div class="status-label">Order Placed</div>
+        </div>
+
+        <div class="status-step" id="step-preparing">
+          <div class="status-dot">🍳</div>
+          <div class="status-label">Preparing</div>
+        </div>
+
+        <div class="status-step" id="step-shipping">
+          <div class="status-dot">🛵</div>
+          <div class="status-label">En Route</div>
+        </div>
+
+        <div class="status-step" id="step-delivered">
+          <div class="status-dot">🍔</div>
+          <div class="status-label">Delivered</div>
+        </div>
+      </div>
+
+      <!-- Animated Map -->
+      <div class="map-container">
+        <svg class="map-svg" viewBox="0 0 800 240">
+          <!-- Road Grids -->
+          <path d="M 80,120 L 250,120 L 250,70 L 500,70 L 500,160 L 720,160" class="map-road-bg" />
+          <path d="M 80,120 L 250,120 L 250,70 L 500,70 L 500,160 L 720,160" class="map-road" id="delivery-path" />
+          <path d="M 80,120 L 250,120 L 250,70 L 500,70 L 500,160 L 720,160" class="map-path-delivery" />
+          
+          <!-- Side secondary streets -->
+          <line x1="250" y1="120" x2="250" y2="220" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.6" id="sec-road-1" />
+          <line x1="500" y1="0" x2="500" y2="70" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.6" id="sec-road-2" />
+          
+          <!-- Markers -->
+          <!-- Store Marker (Start point) -->
+          <g transform="translate(80, 120)">
+            <circle cx="0" cy="0" r="14" fill="var(--mcd-red)" stroke="#ffffff" stroke-width="2" />
+            <path d="M-6,-4 L0,4 L6,-4 Z" fill="var(--mcd-yellow)" transform="scale(0.8) translate(0,-2)" />
+            <text x="0" y="-20" fill="var(--text-dark)" font-weight="800" font-size="10" text-anchor="middle" id="label-mcd">McDonald's</text>
+          </g>
+
+          <!-- House Marker (End point) -->
+          <g transform="translate(720, 160)">
+            <circle cx="0" cy="0" r="14" fill="var(--success)" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="-20" fill="var(--text-dark)" font-weight="800" font-size="10" text-anchor="middle" id="label-home">Home</text>
+          </g>
+        </svg>
+
+        <!-- Delivery Vehicle element -->
+        <div class="delivery-car" id="delivery-car-marker">🛵</div>
+      </div>
+    </div>
+
+    <!-- Order Items Card Details -->
+    <div class="track-card">
+      <h3 style="font-weight: 800; margin-bottom: 20px;">Order Details</h3>
+      <div class="order-details-grid">
+        <!-- Delivery info -->
+        <div>
+          <div style="margin-bottom: 16px;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Delivery Address</span>
+            <p style="font-weight: 600; margin-top: 4px;" id="track-address">Loading Address...</p>
+          </div>
+          <div>
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Payment Method</span>
+            <p style="font-weight: 600; margin-top: 4px;" id="track-payment">Card</p>
+          </div>
+        </div>
+
+        <!-- Receipt list -->
+        <div>
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Receipt Summary</span>
+          <div id="receipt-items" style="margin-top: 8px;">
+            <!-- populated dynamically -->
+          </div>
+          
+          <hr class="summary-divider">
+          
+          <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 1.15rem;">
+            <span>Total Paid</span>
+            <span id="track-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    let currentOrder = null;
+    let simInterval = null;
+    let isSimulating = false;
+
+    // Elements
+    const orderIdEl = document.getElementById("track-order-id");
+    const orderDateEl = document.getElementById("track-order-date");
+    const estDeliveryEl = document.getElementById("est-delivery-time");
+    const addressEl = document.getElementById("track-address");
+    const paymentEl = document.getElementById("track-payment");
+    const receiptItemsEl = document.getElementById("receipt-items");
+    const totalEl = document.getElementById("track-total");
+    const labelMcd = document.getElementById("label-mcd");
+    const labelHome = document.getElementById("label-home");
+    
+    // Timeline steps
+    const stepPending = document.getElementById("step-pending");
+    const stepPreparing = document.getElementById("step-preparing");
+    const stepShipping = document.getElementById("step-shipping");
+    const stepDelivered = document.getElementById("step-delivered");
+    const timelineProgress = document.getElementById("timeline-progress");
+    const carMarker = document.getElementById("delivery-car-marker");
+
+    // Simulation Toggle elements
+    const toggleSimBtn = document.getElementById("btn-toggle-sim");
+
+    // Apply dark mode overrides for SVGs if initialized in dark mode
+    function checkMapColors() {
+      const isDark = document.body.classList.contains("dark-mode");
+      labelMcd.setAttribute("fill", isDark ? "#fff" : "#1d1d1f");
+      labelHome.setAttribute("fill", isDark ? "#fff" : "#1d1d1f");
+      
+      const secRoad1 = document.getElementById("sec-road-1");
+      const secRoad2 = document.getElementById("sec-road-2");
+      if (secRoad1 && secRoad2) {
+        secRoad1.setAttribute("stroke", isDark ? "#38383c" : "#fff");
+        secRoad2.setAttribute("stroke", isDark ? "#38383c" : "#fff");
+      }
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(checkMapColors, 100);
+    });
+    
+    // Observe theme toggles to update SVG text colors
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn && themeBtn.addEventListener("click", () => {
+      setTimeout(checkMapColors, 50);
+    });
+
+    // Initial load tracking logic
+    window.addEventListener("load", async () => {
+      const user = await API.getCurrentUser();
+      if (!user) {
+        showToast("Please log in to track orders.", "error");
+        setTimeout(() => window.location.href = "login.html", 1500);
+        return;
+      }
+
+      // Check URL parameters for custom tracking or localStorage
+      const params = new URLSearchParams(window.location.search);
+      let orderId = params.get("id");
+      
+      if (!orderId) {
+        orderId = localStorage.getItem("mcd_active_tracking_id");
+      }
+
+      // If no active tracking ID found, load user's last order
+      if (!orderId) {
+        const userOrders = await API.getUserOrders();
+        if (userOrders.length > 0) {
+          orderId = userOrders[0].id;
+        }
+      }
+
+      if (!orderId) {
+        orderIdEl.textContent = "No active orders";
+        addressEl.textContent = "N/A";
+        estDeliveryEl.textContent = "-- min";
+        stepPending.classList.remove("completed");
+        timelineProgress.style.width = "0%";
+        document.getElementById("sim-banner").classList.add("hidden");
+        return;
+      }
+
+      loadOrderDetails(orderId);
+    });
+
+    async function loadOrderDetails(orderId) {
+      const order = await API.getOrderDetails(orderId);
+      if (!order) {
+        showToast("Order not found.", "error");
+        return;
+      }
+      currentOrder = order;
+      
+      // Update basic details
+      orderIdEl.textContent = `Order #${order.id}`;
+      const orderDate = new Date(order.date);
+      orderDateEl.textContent = orderDate.toLocaleDateString() + " " + orderDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      addressEl.textContent = order.address;
+      
+      // Type is delivery or pickup
+      if (order.type === "pickup") {
+        estDeliveryEl.textContent = "Ready in 10 min";
+        document.querySelector("#step-shipping .status-label").textContent = "Ready for Pickup";
+        document.querySelector("#step-delivered .status-label").textContent = "Collected";
+        carMarker.innerHTML = "🛍️";
+      } else {
+        estDeliveryEl.textContent = "25-35 min";
+        document.querySelector("#step-shipping .status-label").textContent = "En Route";
+        document.querySelector("#step-delivered .status-label").textContent = "Delivered";
+        carMarker.innerHTML = "🛵";
+      }
+
+      paymentEl.textContent = "Simulated Checkout Method";
+
+      // Populate items list receipt
+      receiptItemsEl.innerHTML = order.items.map(item => `
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem;">
+          <span>${item.name} <strong style="color: var(--text-muted);">x${item.quantity}</strong></span>
+          <span style="font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      totalEl.textContent = `$${parseFloat(order.total).toFixed(2)}`;
+
+      // Update statuses and map marker animation
+      updateTrackingUI(order.status);
+    }
+
+    // Main Status timeline UI update + Vehicle placement
+    function updateTrackingUI(status) {
+      // Clear wiggles and drives
+      carMarker.style.animation = "none";
+      carMarker.classList.remove("car-wiggle");
+
+      // Calculate progress width
+      let progressWidth = "0%";
+      
+      // Reset statuses classes
+      stepPending.className = "status-step";
+      stepPreparing.className = "status-step";
+      stepShipping.className = "status-step";
+      stepDelivered.className = "status-step";
+
+      if (status === "pending") {
+        stepPending.classList.add("active");
+        progressWidth = "0%";
+        
+        // Car stays at McDonald's
+        carMarker.style.offsetDistance = "0%";
+      } else if (status === "preparing") {
+        stepPending.classList.add("completed");
+        stepPreparing.classList.add("active");
+        progressWidth = "26%";
+        
+        // Car wiggles (motor starts/chef cooks)
+        carMarker.style.offsetDistance = "0%";
+        carMarker.classList.add("car-wiggle");
+      } else if (status === "shipping" || status === "shipping-sim") {
+        stepPending.classList.add("completed");
+        stepPreparing.classList.add("completed");
+        stepShipping.classList.add("active");
+        progressWidth = "53%";
+        
+        // Car drives along paths
+        carMarker.style.offsetDistance = "100%";
+        carMarker.style.animation = "carDrive 30s linear infinite";
+      } else if (status === "delivered") {
+        stepPending.classList.add("completed");
+        stepPreparing.classList.add("completed");
+        stepShipping.classList.add("completed");
+        stepDelivered.classList.add("active");
+        progressWidth = "80%";
+        
+        // Car arrived at customer home
+        carMarker.style.offsetDistance = "100%";
+      }
+
+      timelineProgress.style.width = progressWidth;
+    }
+
+    // Auto-Simulate Live Progress
+    toggleSimBtn.addEventListener("click", () => {
+      if (isSimulating) {
+        stopSimulation();
+      } else {
+        startSimulation();
+      }
+    });
+
+    function startSimulation() {
+      if (!currentOrder) return;
+      isSimulating = true;
+      toggleSimBtn.textContent = "Stop Autopilot";
+      toggleSimBtn.style.backgroundColor = "var(--mcd-red)";
+      toggleSimBtn.style.color = "var(--text-light)";
+      showToast("Order Simulation Autopilot Started!", "success");
+
+      let currentStepIndex = ["pending", "preparing", "shipping", "delivered"].indexOf(currentOrder.status);
+      if (currentStepIndex === -1 || currentStepIndex === 3) currentStepIndex = 0;
+
+      const steps = ["pending", "preparing", "shipping", "delivered"];
+      
+      // Immediate run
+      API.updateOrderStatus(currentOrder.id, steps[currentStepIndex]);
+      
+      simInterval = setInterval(() => {
+        currentStepIndex++;
+        if (currentStepIndex >= steps.length) {
+          stopSimulation();
+          showToast("Order delivered! Autopilot completed.", "success");
+          return;
+        }
+        
+        const nextStatus = steps[currentStepIndex];
+        API.updateOrderStatus(currentOrder.id, nextStatus);
+        showToast(`Order status updated to: ${nextStatus.toUpperCase()}`, "info");
+      }, 15000); // 15 seconds per state change
+    }
+
+    function stopSimulation() {
+      isSimulating = false;
+      clearInterval(simInterval);
+      toggleSimBtn.textContent = "Enable Autopilot";
+      toggleSimBtn.style.backgroundColor = "var(--mcd-yellow)";
+      toggleSimBtn.style.color = "var(--dark-charcoal)";
+      showToast("Simulation Autopilot Stopped.", "info");
+    }
+
+    // Storage updates listener to sync changes from Admin dashboard in real-time!
+    window.addEventListener("storage", (e) => {
+      if (e.key === "mcd_order_status_update" && currentOrder) {
+        const update = JSON.parse(e.value);
+        if (update && update.id === currentOrder.id) {
+          currentOrder.status = update.status;
+          updateTrackingUI(update.status);
+          showToast(`Live Update: Order is now ${update.status.toUpperCase()}!`, "success");
+        }
+      }
+    });
+  </script>
+</body>
+</html>

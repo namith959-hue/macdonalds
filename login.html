@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - McDonald's</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 72px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      background: radial-gradient(circle at top right, rgba(255, 188, 13, 0.15), transparent 60%),
+                  radial-gradient(circle at bottom left, rgba(218, 41, 28, 0.1), transparent 60%);
+    }
+
+    body.dark-mode .auth-wrapper {
+      background: radial-gradient(circle at top right, rgba(255, 188, 13, 0.05), transparent 60%),
+                  radial-gradient(circle at bottom left, rgba(218, 41, 28, 0.05), transparent 60%);
+    }
+
+    .auth-card {
+      background-color: var(--light-card);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+      transition: transform var(--transition-slow);
+    }
+
+    body.dark-mode .auth-card {
+      background-color: var(--dark-accent);
+      border-color: var(--border-dark);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo {
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .auth-logo svg {
+      height: 60px;
+      width: auto;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background-color: var(--light-bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 28px;
+    }
+
+    body.dark-mode .auth-tabs {
+      background-color: var(--dark-card);
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+      color: var(--text-muted);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .auth-tab-btn.active {
+      background-color: var(--light-card);
+      color: var(--text-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.dark-mode .auth-tab-btn.active {
+      background-color: var(--dark-accent);
+      color: var(--text-light);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--mcd-red);
+      color: var(--text-light);
+      border: none;
+      padding: 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-submit:hover {
+      background-color: #b81e15;
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .btn-submit {
+      background-color: var(--mcd-yellow);
+      color: var(--dark-charcoal);
+    }
+
+    body.dark-mode .btn-submit:hover {
+      background-color: var(--mcd-yellow-hover);
+    }
+
+    .auth-footer-text {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .auth-footer-text a {
+      color: var(--mcd-red);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    body.dark-mode .auth-footer-text a {
+      color: var(--mcd-yellow);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container header-container">
+      <a href="index.html" class="logo-link">
+        <svg viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <!-- McDonald's Golden Arches SVG Logo -->
+          <path d="M20 75 C20 45, 30 25, 45 25 C50 25, 52 35, 52 45 L52 75 L45 75 L45 45 C45 35, 40 32, 35 32 C30 32, 27 35, 27 45 L27 75 L20 75 Z" fill="#ffbc0d"/>
+          <path d="M48 75 C48 45, 58 25, 73 25 C78 25, 80 35, 80 45 L80 75 L73 75 L73 45 C73 35, 68 32, 63 32 C58 32, 55 35, 55 45 L55 75 L48 75 Z" fill="#ffbc0d"/>
+        </svg>
+        <div class="logo-text">McDonald's</div>
+      </a>
+      
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Auth UI -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <svg viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 75 C20 45, 30 25, 45 25 C50 25, 52 35, 52 45 L52 75 L45 75 L45 45 C45 35, 40 32, 35 32 C30 32, 27 35, 27 45 L27 75 L20 75 Z" fill="#ffbc0d"/>
+            <path d="M48 75 C48 45, 58 25, 73 25 C78 25, 80 35, 80 45 L80 75 L73 75 L73 45 C73 35, 68 32, 63 32 C58 32, 55 35, 55 45 L55 75 L48 75 Z" fill="#ffbc0d"/>
+          </svg>
+        </div>
+        <h2 id="auth-title">Welcome Back</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;" id="auth-subtitle">Sign in to earn rewards and speed up checkout</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login">Sign In</button>
+        <button class="auth-tab-btn" id="tab-register">Register</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="login-form">
+        <div class="input-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="input-field" placeholder="Enter your email" required value="john@gmail.com">
+        </div>
+        <div class="input-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="input-field" placeholder="Enter your password" required value="password123">
+        </div>
+        <button type="submit" class="btn-submit" id="login-submit-btn">
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden">
+        <div class="input-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" class="input-field" placeholder="Enter your name">
+        </div>
+        <div class="input-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" class="input-field" placeholder="Enter your email">
+        </div>
+        <div class="input-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="input-field" placeholder="Create a password">
+        </div>
+        <button type="submit" class="btn-submit" id="register-submit-btn">
+          <span>Create Account</span>
+        </button>
+      </form>
+
+      <div class="auth-footer-text">
+        <span id="footer-text-prefix">New to McDonald's?</span>
+        <a href="#" id="toggle-link">Create an account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Tab toggling logic
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const authTitle = document.getElementById("auth-title");
+    const authSubtitle = document.getElementById("auth-subtitle");
+    const toggleLink = document.getElementById("toggle-link");
+    const footerTextPrefix = document.getElementById("footer-text-prefix");
+
+    function switchToLogin() {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+      authTitle.textContent = "Welcome Back";
+      authSubtitle.textContent = "Sign in to earn rewards and speed up checkout";
+      footerTextPrefix.textContent = "New to McDonald's?";
+      toggleLink.textContent = "Create an account";
+      
+      // Mark name/email as required/optional dynamically
+      document.getElementById("reg-name").required = false;
+      document.getElementById("reg-email").required = false;
+      document.getElementById("reg-password").required = false;
+      document.getElementById("login-email").required = true;
+      document.getElementById("login-password").required = true;
+    }
+
+    function switchToRegister() {
+      tabLogin.classList.remove("active");
+      tabRegister.classList.add("active");
+      loginForm.classList.add("hidden");
+      registerForm.classList.remove("hidden");
+      authTitle.textContent = "Join McDonald's Rewards";
+      authSubtitle.textContent = "Register today and get 1,000 free bonus points!";
+      footerTextPrefix.textContent = "Already have an account?";
+      toggleLink.textContent = "Sign in instead";
+      
+      document.getElementById("reg-name").required = true;
+      document.getElementById("reg-email").required = true;
+      document.getElementById("reg-password").required = true;
+      document.getElementById("login-email").required = false;
+      document.getElementById("login-password").required = false;
+    }
+
+    tabLogin.addEventListener("click", switchToLogin);
+    tabRegister.addEventListener("click", switchToRegister);
+    toggleLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (loginForm.classList.contains("hidden")) {
+        switchToLogin();
+      } else {
+        switchToRegister();
+      }
+    });
+
+    // Sign in form submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-password").value;
+      const submitBtn = document.getElementById("login-submit-btn");
+
+      // Show loader
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = `<span class="spinner"></span> <span>Signing in...</span>`;
+
+      try {
+        const user = await API.login(email, pass);
+        showToast(`Welcome back, ${user.name}!`, "success");
+        setTimeout(() => {
+          // Check if admin to redirect to admin directly
+          if (user.isAdmin) {
+            window.location.href = "admin.html";
+          } else {
+            window.location.href = "menu.html";
+          }
+        }, 1000);
+      } catch (err) {
+        showToast(err.message, "error");
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+    });
+
+    // Register form submit
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const pass = document.getElementById("reg-password").value;
+      const submitBtn = document.getElementById("register-submit-btn");
+
+      // Show loader
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = `<span class="spinner"></span> <span>Creating account...</span>`;
+
+      try {
+        const user = await API.register(name, email, pass);
+        showToast(`Registration successful! 1,000 points added!`, "success");
+        setTimeout(() => {
+          window.location.href = "menu.html";
+        }, 1200);
+      } catch (err) {
+        showToast(err.message, "error");
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+    });
+
+    // Check if user is already logged in, redirect them
+    window.addEventListener("load", async () => {
+      const user = await API.getCurrentUser();
+      if (user) {
+        showToast(`You are already logged in as ${user.name}. Redirecting...`, "info");
+        setTimeout(() => {
+          window.location.href = user.isAdmin ? "admin.html" : "menu.html";
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>

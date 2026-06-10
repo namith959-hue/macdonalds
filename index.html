@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>McDonald's - Home of the Big Mac®</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Unique index page overrides */
+    .hero-collage-1 {
+      background-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=300&q=80'); /* Storefront */
+    }
+    .hero-collage-2 {
+      background-image: url('https://images.unsplash.com/photo-1598214886806-c87b8a370db8?auto=format&fit=crop&w=300&q=80'); /* Golden Arches Sign */
+    }
+    .hero-collage-3 {
+      background-image: url('https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=300&q=80'); /* Crispy Fries and Burger */
+    }
+    
+    .bg-cover {
+      background-size: cover;
+      background-position: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .address-input-container {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .address-input-container input {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-container">
+      <a href="index.html" class="logo-link">
+        <svg viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 75 C20 45, 30 25, 45 25 C50 25, 52 35, 52 45 L52 75 L45 75 L45 45 C45 35, 40 32, 35 32 C30 32, 27 35, 27 45 L27 75 L20 75 Z" fill="#ffbc0d"/>
+          <path d="M48 75 C48 45, 58 25, 73 25 C78 25, 80 35, 80 45 L80 75 L73 75 L73 45 C73 35, 68 32, 63 32 C58 32, 55 35, 55 45 L55 75 L48 75 Z" fill="#ffbc0d"/>
+        </svg>
+        <div class="logo-text">McDonald's</div>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="rewards.html">Rewards</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">🌙</button>
+        <a href="cart.html" class="cart-icon-btn" title="View Cart">
+          🛒
+          <span class="cart-badge" id="cart-badge" style="display: none;">0</span>
+        </a>
+        <div id="nav-actions" class="nav-actions">
+          <!-- Populated dynamically by app.js -->
+          <a href="login.html" class="btn-signin">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-tagline">Now Hotter & Juicier</div>
+        <h1 class="hero-title">Welcome to <span>McDonald's</span></h1>
+        <p class="hero-desc">Enjoy your favorites crafted with 100% pure beef, golden crispy fries, and premium rewards points on every order.</p>
+        <div class="hero-buttons">
+          <a href="menu.html" class="btn-primary">Order Now</a>
+          <button id="btn-deals-modal" class="btn-secondary">More Deals</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <!-- Circular collage images matching layout of the screenshot -->
+        <div class="circle-img-frame frame-lg">
+          <div class="bg-cover hero-collage-1"></div>
+        </div>
+        <div class="circle-img-frame frame-md">
+          <div class="bg-cover hero-collage-2"></div>
+        </div>
+        <div class="circle-img-frame frame-sm">
+          <div class="bg-cover hero-collage-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo Grid Section -->
+  <section class="promo-section">
+    <div class="container promo-grid">
+      
+      <!-- Card 1: Free Big Mac w/ $1 min purchase -->
+      <div class="promo-card">
+        <span class="badge-free">Free</span>
+        <div class="promo-card-left">
+          <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80" alt="Big Mac">
+        </div>
+        <div class="promo-card-right">
+          <h2 class="promo-title">Free Big Mac® w/ $1 min. purchase</h2>
+          <p class="promo-desc">Looking for something special, saucy, and free? Download the app and get a free Big Mac with your first purchase of $1+.* Every $1 spent earns 100 points, redeemable for rewards.</p>
+          <button class="promo-btn" id="btn-claim-bigmac">Get a Free Big Mac in the App</button>
+        </div>
+      </div>
+
+      <!-- Card 2: McDelivery -->
+      <div class="promo-card">
+        <div class="promo-card-left" style="background-color: #fcebeb;">
+          <img src="https://images.unsplash.com/photo-1526367790999-0150786486a9?auto=format&fit=crop&w=400&q=80" alt="Delivery Paper Bag" style="max-height: 220px; border-radius: 12px;">
+        </div>
+        <div class="promo-card-right theme-red">
+          <h2 class="promo-title">McDelivery® is where you get food. And free food.</h2>
+          <p class="promo-desc">Every McDelivery order in the app lets you earn MyMcDonald's Rewards points—use them to get your free food. And, yep, you can get 'em delivered, too. Imagine that!</p>
+          <button class="promo-btn" id="btn-check-delivery">Earn Points with McDelivery</button>
+        </div>
+      </div>
+
+      <!-- Card 3: Order Ahead to Save Time -->
+      <div class="promo-card">
+        <div class="promo-card-left" style="background-color: #fff8eb;">
+          <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=400&q=80" alt="Mobile Ordering Phone" style="max-height: 200px; border-radius: 16px;">
+        </div>
+        <div class="promo-card-right">
+          <h2 class="promo-title">Earn Points with McDelivery</h2>
+          <p class="promo-desc">We now prep when you're on the way if you choose Curbside, Front Counter, or dine in for Table Service. Just order ahead in the app to save time. Because waiting in line is history.</p>
+          <a href="menu.html" class="promo-btn">Order Ahead in the App</a>
+        </div>
+      </div>
+
+      <!-- Card 4: More Ways to Pay for Faves -->
+      <div class="promo-card">
+        <div class="promo-card-left" style="background-color: #fcf6eb;">
+          <img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=500&q=80" alt="Burgers & Fries Meal">
+        </div>
+        <div class="promo-card-right theme-orange">
+          <h2 class="promo-title">More Ways to Pay for Faves</h2>
+          <p class="promo-desc">Get faves fast with Mobile Order & Pay* in the app. Use your preferred debit or credit card, Apple Pay, Google Pay, PayPal, or Venmo. Order and collect points hassle-free.</p>
+          <a href="menu.html" class="promo-btn">Order in the App</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>About Us</h3>
+          <ul>
+            <li><a href="#">About Us Overview</a></li>
+            <li><a href="#">Leadership Team</a></li>
+            <li><a href="#">Values In Action</a></li>
+            <li><a href="#">Franchising Info</a></li>
+            <li><a href="#">Recalls & Alerts</a></li>
+            <li><a href="#">Real Estate</a></li>
+            <li><a href="#">Investor Relations</a></li>
+            <li><a href="#">News & Notifications</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Services</h3>
+          <ul>
+            <li><a href="#">Services Overview</a></li>
+            <li><a href="#">Delivery Partners</a></li>
+            <li><a href="#">Wi-Fi</a></li>
+            <li><a href="#">PlayPlaces & Parties</a></li>
+            <li><a href="#">Mobile Order & Pay</a></li>
+            <li><a href="#">Trending Now</a></li>
+            <li><a href="#">McDonald's Merchandise</a></li>
+            <li><a href="#">Family Fun Hub</a></li>
+            <li><a href="rewards.html">MyMcDonald's Rewards</a></li>
+            <li><a href="#">McCafé®</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Community</h3>
+          <ul>
+            <li><a href="#">Community Overview</a></li>
+            <li><a href="#">Now Serving</a></li>
+            <li><a href="#">HACER® Scholarships for Hispanic Students</a></li>
+            <li><a href="#">Ronald McDonald House Charities®</a></li>
+            <li><a href="#">McDonald's Asian Pacific American</a></li>
+            <li><a href="#">McDonald's International</a></li>
+            <li><a href="#">Black and Positively Golden</a></li>
+            <li><a href="#">McDonald's LGBTQ+</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Contact Us</h3>
+          <ul>
+            <li><a href="#">Contact Us Overview</a></li>
+            <li><a href="#">Gift Card FAQs</a></li>
+            <li><a href="#">Donations</a></li>
+            <li><a href="#">Employment</a></li>
+            <li><a href="#">Customer Feedback</a></li>
+            <li><a href="#">Frequently Asked Questions</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="footer-divider">
+
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          © 2017 - 2026 McDonald's. All Rights Reserved
+        </div>
+        <div class="footer-links">
+          <a href="#">Privacy (Updated)</a>
+          <a href="#">California Privacy Notice</a>
+          <a href="#">Consumer Health Data</a>
+          <a href="#">Terms & Conditions</a>
+          <a href="#">Accessibility</a>
+          <a href="#" onclick="alert('Your preferences have been registered.'); return false;">Do Not Sell or Share My Personal Information</a>
+          <a href="#">Cookies Settings</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Deals Modal -->
+  <div class="modal-overlay" id="deals-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="deals-modal-close">&times;</button>
+      <h2 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">🎁 Active Promos & Coupons</h2>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">Use these promo codes at checkout to claim special deals!</p>
+      
+      <div style="background-color: var(--light-bg); padding: 18px; border-radius: 16px; margin-bottom: 16px; border: 1.5px dashed var(--mcd-yellow); display: flex; justify-content: space-between; align-items: center;" class="deal-item">
+        <div>
+          <h4 style="font-weight: 700; color: var(--mcd-red);">FREE BIG MAC®</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Free Big Mac w/ $1 min. purchase</p>
+        </div>
+        <button class="btn-signin" style="padding: 6px 14px; font-size: 0.8rem;" onclick="copyPromo('FREEBIGMAC')">Copy Code</button>
+      </div>
+
+      <div style="background-color: var(--light-bg); padding: 18px; border-radius: 16px; border: 1.5px dashed var(--border-light); display: flex; justify-content: space-between; align-items: center;" class="deal-item">
+        <div>
+          <h4 style="font-weight: 700;">WELCOME1000</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Earn 1,000 points upon signup</p>
+        </div>
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--success);">Auto-Applied</div>
+      </div>
+      
+      <a href="menu.html" class="btn-signin btn-full" style="display: block; text-align: center; margin-top: 24px;">Order Now with Deals</a>
+    </div>
+  </div>
+
+  <!-- Modal: McDelivery Address Check -->
+  <div class="modal-overlay" id="delivery-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="delivery-modal-close">&times;</button>
+      <h2 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">🛵 McDelivery Availability</h2>
+      <p style="color: var(--text-muted); margin-bottom: 20px;">Enter your street address to see if we deliver to your area.</p>
+      
+      <form id="delivery-check-form">
+        <div class="input-group">
+          <label for="delivery-addr">Street Address</label>
+          <input type="text" id="delivery-addr" class="input-field" placeholder="123 Fry St, Burger Town" required>
+        </div>
+        <div class="address-input-container">
+          <button type="submit" class="btn-signin btn-full" id="btn-check-submit">Check Availability</button>
+        </div>
+      </form>
+      <div id="delivery-result" style="margin-top: 20px; font-weight: 600; text-align: center;" class="hidden"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Copy code helper
+    function copyPromo(code) {
+      navigator.clipboard.writeText(code);
+      showToast(`Promo code "${code}" copied to clipboard!`, "success");
+    }
+
+    // Modal Control: Deals
+    const dealsModalBtn = document.getElementById("btn-deals-modal");
+    const dealsModal = document.getElementById("deals-modal");
+    const dealsClose = document.getElementById("deals-modal-close");
+
+    dealsModalBtn.addEventListener("click", () => dealsModal.classList.add("show"));
+    dealsClose.addEventListener("click", () => dealsModal.classList.remove("show"));
+    
+    // Card 1 Claim Coupon handler
+    const claimBigmacBtn = document.getElementById("btn-claim-bigmac");
+    claimBigmacBtn.addEventListener("click", () => {
+      copyPromo("FREEBIGMAC");
+      showToast("Redirecting to Menu. Add a Big Mac® and another $1 item!", "info");
+      setTimeout(() => {
+        window.location.href = "menu.html?add=big-mac";
+      }, 1500);
+    });
+
+    // Modal Control: Delivery
+    const deliveryModalBtn = document.getElementById("btn-check-delivery");
+    const deliveryModal = document.getElementById("delivery-modal");
+    const deliveryClose = document.getElementById("delivery-modal-close");
+    const deliveryForm = document.getElementById("delivery-check-form");
+    const deliveryResult = document.getElementById("delivery-result");
+    const checkSubmit = document.getElementById("btn-check-submit");
+
+    deliveryModalBtn.addEventListener("click", () => {
+      deliveryModal.classList.add("show");
+      deliveryResult.classList.add("hidden");
+      deliveryForm.reset();
+    });
+    
+    deliveryClose.addEventListener("click", () => deliveryModal.classList.remove("show"));
+
+    deliveryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      checkSubmit.disabled = true;
+      checkSubmit.textContent = "Checking...";
+
+      setTimeout(() => {
+        checkSubmit.disabled = false;
+        checkSubmit.textContent = "Check Availability";
+        deliveryResult.classList.remove("hidden");
+        deliveryResult.innerHTML = `<span style="color: var(--success);">🎉 Great news! McDelivery is available at your location.</span>
+          <br><br><a href="menu.html?type=delivery" class="btn-signin btn-full" style="display: block; text-align: center; margin-top: 10px;">Order McDelivery Now</a>`;
+      }, 800);
+    });
+
+    // Close modal on background click
+    window.addEventListener("click", (e) => {
+      if (e.target === dealsModal) dealsModal.classList.remove("show");
+      if (e.target === deliveryModal) deliveryModal.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
